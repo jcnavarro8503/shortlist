@@ -1,6 +1,7 @@
 // The cases from the brief, through the same API the screen uses.
 // Case 8 is in simultaneous.test.ts.
 import { describe, expect, test } from 'vitest'
+import { getPool } from '../src/lib/db.ts'
 import {
   add,
   applicationId,
@@ -121,6 +122,14 @@ describe('beyond the cases', () => {
     })
   })
 
+  test('nobody can be presented once the opening has closed', async () => {
+    const draft = await applicationId(PETER, SUPPORT_AGENT)
+    await getPool().query("UPDATE openings SET status = 'closed' WHERE id = $1", [SUPPORT_AGENT])
+
+    expect(await present(draft)).toMatchObject({ status: 409, body: { code: 'OPENING_CLOSED' } })
+    expect((await withdraw(draft)).status).toBe(200)
+  })
+
   test('drafts reserve nobody', async () => {
     expect((await add(PETER, SUPPORT_ENGINEER)).status).toBe(201)
   })
@@ -152,10 +161,14 @@ describe('bad requests', () => {
     expect((await saveSummary(LUCIA, 'a'.repeat(2001))).status).toBe(400)
   })
 
+  test('malformed ids and text are rejected', async () => {
+    expect((await present('nothing')).status).toBe(400)
+    expect((await saveSummary(LUCIA, 'Hidden \0 character')).status).toBe(400)
+  })
+
   test('unknown records give a 404', async () => {
     expect((await add('nobody', SUPPORT_AGENT)).status).toBe(404)
     expect((await add(LUCIA, 'nothing')).status).toBe(404)
-    expect((await present('nothing')).status).toBe(404)
     expect((await withdraw(crypto.randomUUID())).status).toBe(404)
   })
 })
