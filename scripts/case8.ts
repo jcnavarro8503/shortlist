@@ -15,7 +15,8 @@ async function peterApplications() {
 }
 
 console.log(`Restoring the sample data in ${baseUrl}`)
-await call('/api/reset', {})
+const reset = await call('/api/reset', {})
+if (reset.status !== 200) throw new Error(`The reset failed: ${reset.body.message}`)
 
 const drafts = await peterApplications()
 const draftFor = (title: string) => drafts.find((a) => a.opening.title === title)!.id
@@ -36,9 +37,10 @@ const saved = await peterApplications()
 console.log('\nSaved:')
 for (const a of saved) console.log(`  ${a.opening.title} (${a.opening.clientName}): ${a.status}`)
 
-const statuses = [dana.status, omar.status].sort().join()
-const presented = saved.filter((a) => a.status === 'presented').length
-const passed = statuses === '200,409' && presented === 1
+const rejected = [dana, omar].filter((r) => r.status === 409 && r.body.code === 'RESERVED')
+const accepted = [dana, omar].filter((r) => r.status === 200)
+const presented = saved.filter((a) => a.status === 'presented')
+const passed = accepted.length === 1 && rejected.length === 1 && presented.length === 1
 
 console.log(passed ? '\nPASSED: exactly one succeeded.' : '\nFAILED')
 process.exitCode = passed ? 0 : 1

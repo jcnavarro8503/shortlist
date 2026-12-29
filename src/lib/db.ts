@@ -6,10 +6,14 @@ let pool: pg.Pool | undefined
 
 // Created on first use, so `next build` works without a database.
 export function getPool() {
-  pool ??= new pg.Pool({
-    connectionString:
-      process.env.DATABASE_URL ?? 'postgres://staffing:staffing@localhost:5433/staffing',
-  })
+  if (!pool) {
+    pool = new pg.Pool({
+      connectionString:
+        process.env.DATABASE_URL ?? 'postgres://staffing:staffing@localhost:5433/staffing',
+    })
+    // An idle connection can drop when the database restarts. The pool opens another one.
+    pool.on('error', console.error)
+  }
   return pool
 }
 
