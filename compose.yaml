@@ -1,0 +1,44 @@
+name: staffing
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://staffing:staffing@db:5432/staffing
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: staffing
+      POSTGRES_PASSWORD: staffing
+      POSTGRES_DB: staffing
+    ports:
+      # Only needed to run the app or the tests outside Docker.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U staffing
+      interval: 1s
+      # Creating the database for the first time can be slow on some machines.
+      start_period: 2m
+
+  test:
+    build:
+      context: .
+      target: source
+    command: npm test
+    profiles: [test]
+    environment:
+      DATABASE_URL: postgres://staffing:staffing@db:5432/staffing
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  data:
