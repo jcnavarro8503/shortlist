@@ -85,7 +85,6 @@ function ActiveApplication({ application, pending, busy, rejection, ...actions }
   function withdraw() {
     if (busy) return
     setClicked('withdraw')
-    setConfirming(false)
     actions.onWithdraw(id, opening.title)
   }
 
@@ -112,8 +111,10 @@ function ActiveApplication({ application, pending, busy, rejection, ...actions }
         <ConfirmWithdraw
           clientName={opening.clientName}
           busy={busy}
+          pending={pending}
           onConfirm={withdraw}
           onCancel={() => {
+            if (busy) return
             setConfirming(false)
             // The button is back on the page after this render.
             setTimeout(() => withdrawButton.current?.focus())
@@ -165,11 +166,12 @@ function ActiveApplication({ application, pending, busy, rejection, ...actions }
 type ConfirmProps = {
   clientName: string
   busy: boolean
+  pending: boolean
   onConfirm: () => void
   onCancel: () => void
 }
 
-function ConfirmWithdraw({ clientName, busy, onConfirm, onCancel }: ConfirmProps) {
+function ConfirmWithdraw({ clientName, busy, pending, onConfirm, onCancel }: ConfirmProps) {
   const confirmButton = useRef<HTMLButtonElement>(null)
   useEffect(() => confirmButton.current?.focus(), [])
 
@@ -189,9 +191,9 @@ function ConfirmWithdraw({ clientName, busy, onConfirm, onCancel }: ConfirmProps
           aria-disabled={busy}
           onClick={onConfirm}
         >
-          Yes, withdraw
+          {pending ? 'Withdrawing…' : 'Yes, withdraw'}
         </button>
-        <button type="button" className="button-quiet" onClick={onCancel}>
+        <button type="button" className="button-quiet" aria-disabled={busy} onClick={onCancel}>
           Cancel
         </button>
       </div>

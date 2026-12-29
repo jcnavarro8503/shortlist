@@ -120,6 +120,23 @@ test('8. the recruiter who arrives second sees why, next to the draft', async ({
   await expect(sales).toContainText('draft')
 })
 
+test('a withdrawal confirmed during another action waits for it', async ({ page }) => {
+  await page.route('**/api/applications', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await route.continue()
+  })
+  await openProfile(page, 'Tomas Quill')
+  await applications(page).getByRole('button', { name: /^Withdraw/ }).click()
+  await page.getByRole('button', { name: 'Add to Office Assistant' }).click()
+
+  const confirm = page.getByRole('button', { name: 'Yes, withdraw' })
+  await confirm.click()
+  await expect(confirm).toHaveAttribute('aria-disabled', 'true')
+  await expect(confirm).toHaveAttribute('aria-disabled', 'false')
+  await confirm.click()
+  await expect(applications(page).getByText('Withdrawn (1)')).toBeVisible()
+})
+
 test('the list can be searched, and Back shows fresh data', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('searchbox').fill('support engineer')
