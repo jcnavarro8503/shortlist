@@ -130,8 +130,8 @@ test('a withdrawal confirmed during another action waits for it', async ({ page 
   await page.getByRole('button', { name: 'Add to Office Assistant' }).click()
 
   const confirm = page.getByRole('button', { name: 'Yes, withdraw' })
-  await confirm.click()
   await expect(confirm).toHaveAttribute('aria-disabled', 'true')
+  await confirm.click({ force: true })
   await expect(confirm).toHaveAttribute('aria-disabled', 'false')
   await confirm.click()
   await expect(applications(page).getByText('Withdrawn (1)')).toBeVisible()
