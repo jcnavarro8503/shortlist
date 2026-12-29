@@ -4,7 +4,8 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "${APP_PORT:-3000}:3000"
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgres://staffing:staffing@db:5432/staffing
     depends_on:
@@ -19,7 +20,8 @@ services:
       POSTGRES_DB: staffing
     ports:
       # Only needed to run the app or the tests outside Docker.
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    restart: unless-stopped
     volumes:
       - data:/var/lib/postgresql/data
     healthcheck:

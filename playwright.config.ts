@@ -6,7 +6,7 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
-    // For example BROWSER=chrome, to use the installed one instead of downloading it.
-    channel: process.env.BROWSER,
+    // For example PW_CHANNEL=chrome, to use the installed one instead of downloading it.
+    channel: process.env.PW_CHANNEL,
   },
 })
