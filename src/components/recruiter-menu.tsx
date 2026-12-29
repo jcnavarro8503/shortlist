@@ -14,9 +14,9 @@ export function RecruiterMenu({ recruiters, current }: { recruiters: Recruiter[]
 
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted">Recruiter</span>
+      <span className="text-muted max-sm:sr-only">Recruiter</span>
       <select
-        className="min-h-10 rounded-full border border-field bg-white px-3 font-semibold"
+        className="min-h-10 rounded-full border border-field/60 bg-white px-3 transition hover:border-brand font-semibold"
         value={current}
         onChange={(event) => choose(event.target.value)}
       >

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { Profile } from '../lib/queries.ts'
+import { Icon } from './icons.tsx'
 import { Reason } from './reason.tsx'
 import type { Rejection } from './rejection.tsx'
 
@@ -25,13 +26,20 @@ export function OpeningList({ openings, pendingRow, busy, rejection, onAdd, onGo
   const blocked = matches.filter((o) => o.blocked)
 
   const row = (opening: Opening) => (
-    <li key={opening.id} className="card">
+    <li
+      key={opening.id}
+      className={`card ${opening.blocked ? 'bg-white/60 shadow-none' : 'transition hover:border-brand/50 hover:shadow-md'}`}
+    >
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h4 className="font-semibold">{opening.title}</h4>
+          <h4 className="font-bold">{opening.title}</h4>
           <p className="text-sm text-muted">{opening.clientName}</p>
         </div>
-        {!opening.blocked && (
+        {opening.blocked ? (
+          <span className="text-muted">
+            <Icon name="lock" />
+          </span>
+        ) : (
           <button
             type="button"
             className="button-primary"
@@ -39,6 +47,7 @@ export function OpeningList({ openings, pendingRow, busy, rejection, onAdd, onGo
             aria-disabled={busy}
             onClick={() => onAdd(opening.id, opening.title)}
           >
+            <Icon name="plus" />
             {pendingRow === opening.id ? 'Adding…' : 'Add'}
           </button>
         )}

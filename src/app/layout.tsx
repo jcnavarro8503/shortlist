@@ -20,9 +20,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <header className="border-b border-line bg-white">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-            <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-bold">
+        <header className="top-0 z-10 border-b border-line bg-white/80 backdrop-blur-lg sm:sticky">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 sm:gap-x-4 px-4 py-3">
+            <Link href="/" className="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight">
               <span aria-hidden className="flex gap-1">
                 <i className="size-2.5 rounded-full bg-brand" />
                 <i className="size-2.5 rounded-full bg-coral" />

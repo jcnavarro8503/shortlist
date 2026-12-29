@@ -41,7 +41,7 @@ test('2. Tomas is reserved for Example Dental, and the screen says how to free h
   await expect(sales).toContainText('first withdraw: Customer Support Agent.')
   await expect(sales.getByRole('button', { name: /^Add/ })).toHaveCount(0)
 
-  await sales.getByRole('button', { name: 'Go to application' }).click()
+  await sales.getByRole('button', { name: 'Go to Customer Support Agent application' }).click()
   await expect(rowOf(applications(page), 'Customer Support Agent')).toBeFocused()
 
   await page.getByRole('button', { name: 'Add to Office Assistant' }).click()

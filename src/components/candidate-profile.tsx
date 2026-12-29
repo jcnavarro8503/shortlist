@@ -13,6 +13,7 @@ import {
   REJECTION,
   SUMMARY_FIELD,
 } from './element-ids.ts'
+import { Icon } from './icons.tsx'
 import { OpeningList } from './opening-list.tsx'
 import { type Rejection, RejectionMessage } from './rejection.tsx'
 import { SummarySection } from './summary-section.tsx'
@@ -122,18 +123,23 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
 
   return (
     <>
-      <div className="mt-4 flex items-center gap-4">
+      <div className="mt-6 flex items-center gap-5">
         <Avatar name={candidate.name} large />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{candidate.name}</h1>
-          <p className="text-muted">{candidate.role}</p>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{candidate.name}</h1>
+          <p className="mt-1 text-lg text-muted">{candidate.role}</p>
         </div>
       </div>
 
       {presented[0] && (
-        <p className="mt-4 rounded-xl bg-presented-soft px-4 py-3 text-sm text-presented">
-          <strong>Reserved for {presented[0].opening.clientName}</strong> (
-          {presented.map((a) => a.opening.title).join(', ')})
+        <p className="mt-6 flex items-start gap-2 rounded-2xl bg-presented-soft px-4 py-3 text-sm text-presented">
+          <span className="mt-0.5">
+            <Icon name="lock" />
+          </span>
+          <span>
+            <strong>Reserved for {presented[0].opening.clientName}</strong> (
+            {presented.map((a) => a.opening.title).join(', ')})
+          </span>
         </p>
       )}
 

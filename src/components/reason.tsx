@@ -21,11 +21,10 @@ export function Reason({ reason, rejection, onGoToApplication }: Props) {
         <button
           key={id}
           type="button"
-          className="link mt-1 mr-4"
-          aria-label={`Go to application: ${title}`}
+          className="link mt-2 mr-4 text-left"
           onClick={() => onGoToApplication(id)}
         >
-          Go to application{reason.related.length > 1 && `: ${title}`}
+          Go to {title} application
         </button>
       ))}
     </>

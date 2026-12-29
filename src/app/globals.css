@@ -1,14 +1,18 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
 
 @theme {
-  --color-paper: #fbf8f3;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f7f7fc;
   --color-ink: #1f1b3a;
   --color-muted: #5f5b73;
-  --color-line: #e6e0d6;
+  --color-line: #e4e3f0;
   --color-field: #8a8499;
   --color-brand: #4338ca;
   --color-brand-dark: #3730a3;
   --color-brand-soft: #eeedfb;
+  --color-violet: #7c3aed;
   --color-coral: #f26b5e;
 
   --color-draft: #8a4b08;
@@ -38,8 +42,17 @@
 }
 
 @layer base {
+  html {
+    /* Keeps the focused element clear of the fixed header. */
+    scroll-padding-top: 6rem;
+  }
+
   body {
-    @apply bg-paper text-ink antialiased;
+    @apply min-h-dvh bg-paper text-ink antialiased;
+    background-image:
+      radial-gradient(48rem 28rem at 0% 0%, rgb(124 58 237 / 0.1), transparent),
+      radial-gradient(44rem 26rem at 100% 5%, rgb(242 107 94 / 0.1), transparent);
+    background-repeat: no-repeat;
   }
 
   button:not(:disabled) {
@@ -56,7 +69,7 @@
   .button-primary,
   .button-quiet,
   .button-danger {
-    @apply inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-semibold transition active:scale-95;
+    @apply inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition active:scale-95;
   }
 
   [aria-disabled='true'] {
@@ -64,11 +77,11 @@
   }
 
   .button-primary {
-    @apply bg-brand text-white shadow-sm hover:bg-brand-dark;
+    @apply bg-linear-to-r from-brand to-violet text-white shadow-md shadow-brand/25 hover:shadow-lg hover:shadow-brand/40;
   }
 
   .button-quiet {
-    @apply border border-field bg-white text-ink hover:border-brand hover:text-brand;
+    @apply border border-field/60 bg-white text-ink hover:border-brand hover:bg-brand-soft hover:text-brand;
   }
 
   .button-danger {
@@ -76,15 +89,19 @@
   }
 
   .link {
-    @apply inline-flex min-h-6 items-center text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-dark;
+    @apply inline-flex min-h-6 items-center gap-1 text-sm font-semibold text-brand underline decoration-brand/30 decoration-2 underline-offset-4 hover:decoration-brand hover:text-brand-dark;
   }
 
   .field {
-    @apply w-full rounded-xl border border-field bg-white px-4 py-2.5 placeholder:text-muted;
+    @apply w-full rounded-2xl border border-field bg-white px-4 py-3 shadow-xs transition placeholder:text-muted hover:border-brand;
   }
 
   .card {
-    @apply rounded-2xl border border-line bg-white p-4 shadow-xs;
+    @apply rounded-3xl border border-line bg-white p-5 shadow-sm shadow-brand/5;
+  }
+
+  .badge {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold before:size-1.5 before:rounded-full before:bg-current;
   }
 }
 

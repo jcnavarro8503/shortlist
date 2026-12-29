@@ -21,7 +21,13 @@ export function ResetButton() {
 
   return (
     <button type="button" className="button-quiet" onClick={reset}>
-      {busy ? 'Restoring…' : 'Reset sample data'}
+      {busy ? (
+        'Restoring…'
+      ) : (
+        <span>
+          Reset <span className="max-sm:hidden">sample</span> data
+        </span>
+      )}
     </button>
   )
 }

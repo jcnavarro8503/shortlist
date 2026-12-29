@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { cache } from 'react'
 import { CandidateProfile } from '../../../components/candidate-profile.tsx'
+import { Icon } from '../../../components/icons.tsx'
 import { getCurrentRecruiter } from '../../../lib/current-recruiter.ts'
 import { getProfile } from '../../../lib/queries.ts'
 
@@ -27,7 +28,8 @@ export default async function CandidatePage({ params }: Props) {
   return (
     <>
       <Link href="/" className="link">
-        ← Candidates
+        <Icon name="back" />
+        Candidates
       </Link>
       <CandidateProfile profile={profile} recruiterId={current.id} />
     </>

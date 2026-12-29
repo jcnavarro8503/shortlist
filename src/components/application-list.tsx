@@ -30,7 +30,7 @@ export function ApplicationList({ applications, pendingRow, busy, rejection, ...
   return (
     <>
       {active.length === 0 && (
-        <p className="mt-3 rounded-2xl border border-dashed border-field p-4 text-muted">
+        <p className="mt-3 rounded-2xl border border-dashed border-field p-5 text-muted">
           No active applications. Add one from the openings.
         </p>
       )}
@@ -54,7 +54,7 @@ export function ApplicationList({ applications, pendingRow, busy, rejection, ...
             {withdrawn.map(({ id, status, opening }) => (
               <li
                 key={id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-line px-4 py-3 text-sm text-muted"
+                className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/60 px-5 py-3 text-sm text-muted"
               >
                 <span>
                   {opening.title} · {opening.clientName}
@@ -96,7 +96,7 @@ function ActiveApplication({ application, pending, busy, rejection, ...actions }
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-semibold">{opening.title}</h3>
+          <h3 className="font-bold">{opening.title}</h3>
           <p className="text-sm text-muted">
             {opening.clientName}
             {addedBy && ` · Added by ${addedBy}`}
@@ -209,7 +209,7 @@ const badges: Record<Status, string> = {
 
 function StatusBadge({ status }: { status: Status }) {
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${badges[status]}`}>
+    <span className={`badge capitalize ${badges[status]}`}>
       {status}
     </span>
   )
