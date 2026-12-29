@@ -2,6 +2,8 @@
 
 A small app for a staffing agency. A recruiter opens a candidate's profile and adds them to a job opening with one click. Every opening says up front whether the candidate can be added and, if not, why and what to do about it.
 
+**Live app:** https://staging-shortlist-app.ami1ny.easypanel.host
+
 Built with Next.js, TypeScript and PostgreSQL.
 
 ## Run it
