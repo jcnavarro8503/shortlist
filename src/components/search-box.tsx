@@ -51,7 +51,7 @@ export function SearchBox({ current, found }: { current: string; found: number }
         onChange={(event) => type(event.target.value)}
       />
       <p role="status" className={found === 0 ? 'mt-6 text-center' : 'sr-only'}>
-        {found === 0 ? `No candidates match “${current}”.` : `${found} candidates`}
+        {found === 0 ? `No candidates match “${current}”.` : `Candidates found: ${found}`}
       </p>
       {found === 0 && (
         <p className="mt-2 text-center">

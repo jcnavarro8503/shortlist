@@ -36,7 +36,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-To use your installed Chrome instead of downloading a browser, skip the second line and set `PW_CHANNEL=chrome`.
+To use your installed Chrome instead of downloading a browser, skip the second line and set `PW_CHANNEL=chrome`. If you changed `APP_PORT`, set `BASE_URL=http://localhost:8080` too.
 
 ### Working on the code
 
@@ -47,7 +47,7 @@ npm run setup
 npm run dev
 ```
 
-Stop the `app` container first, or use another port with `npm run dev -- -p 3100`.
+Stop the `app` container first, or use another port with `npm run dev -- -p 3100`. If you changed `DB_PORT`, also set `DATABASE_URL=postgres://staffing:staffing@localhost:5434/staffing` in this terminal.
 
 ## Where things are
 
@@ -90,16 +90,17 @@ Stop the `app` container first, or use another port with `npm run dev -- -p 3100
 
 - Real accounts, and a history of who changed what.
 - Live updates, so a recruiter sees a colleague's change without returning to the tab. Today the page refreshes after each action and when the tab gets the focus.
+- Asking for confirmation when a draft is withdrawn on an old screen, but a colleague has just presented it.
 - Managing openings and clients. Closing an opening would need its own lock when adding or presenting.
 - Paging the lists. They load everything, which is fine for this size.
 
 ## How I used AI
 
-I used Claude Code for most of the work: reading the brief, writing the design, the code, the tests and this README. I set the process: no code until a design had been reviewed and corrected. I accepted its proposal of Next.js and PostgreSQL, but not the hosting services it suggested, and chose to run the app on my own server. The reviews were also done by AI, with separate reviewers for the database, Next.js, usability, testing and the brief itself.
+I used Claude Code for most of the work: reading the brief, writing the design, the code, the tests and this README. I set the process: no code until a design had been reviewed and corrected. I accepted its proposal of Next.js and PostgreSQL, but not the hosting services it suggested, and chose to run the app on my own VPS because there I control the deployment. The reviews were also done by AI, with separate reviewers for the database, Next.js, usability, testing and the brief itself.
 
 Those reviews caught real mistakes. The first plan had a test for one recruiter adding a candidate while another presents them, but it could never fail: it only checked that two clients didn't both have presentations, and adding creates a draft. Without the lock, the bug would have gone unnoticed. The test now holds a presentation halfway, checks that the other request waits, and expects it to be refused. To be sure, the rules and the lock were removed one at a time to see the tests fail.
 
-Running things found others. The database was given 30 seconds to start, and the first start on my computer took longer, so the documented command would have failed on a slow machine. A second round of reviews found that the search box dropped the space in "lucia ferro" while typing, and that an old error stayed on screen after fixing its cause. The first commits are large because the first version came together quickly. Those fixes came afterwards, in their own commits.
+Running things found others. The database was given 30 seconds to start, and the first start on my computer took longer, so the documented command would have failed on a slow machine. A second round of reviews found that the search box dropped the space in "lucia ferro" while typing, and that an old error stayed on screen after fixing its cause. The first commits are large because the first version came together quickly. Those fixes came afterwards, grouped into a few commits.
 
 ## Another way
 

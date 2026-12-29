@@ -83,6 +83,7 @@ function ActiveApplication({ application, pending, busy, rejection, ...actions }
   const withdrawButton = useRef<HTMLButtonElement>(null)
 
   function withdraw() {
+    if (busy) return
     setClicked('withdraw')
     setConfirming(false)
     actions.onWithdraw(id, opening.title)
@@ -110,6 +111,7 @@ function ActiveApplication({ application, pending, busy, rejection, ...actions }
       {confirming ? (
         <ConfirmWithdraw
           clientName={opening.clientName}
+          busy={busy}
           onConfirm={withdraw}
           onCancel={() => {
             setConfirming(false)
@@ -160,9 +162,14 @@ function ActiveApplication({ application, pending, busy, rejection, ...actions }
   )
 }
 
-type ConfirmProps = { clientName: string; onConfirm: () => void; onCancel: () => void }
+type ConfirmProps = {
+  clientName: string
+  busy: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}
 
-function ConfirmWithdraw({ clientName, onConfirm, onCancel }: ConfirmProps) {
+function ConfirmWithdraw({ clientName, busy, onConfirm, onCancel }: ConfirmProps) {
   const confirmButton = useRef<HTMLButtonElement>(null)
   useEffect(() => confirmButton.current?.focus(), [])
 
@@ -175,7 +182,13 @@ function ConfirmWithdraw({ clientName, onConfirm, onCancel }: ConfirmProps) {
     >
       <p className="text-sm">{clientName} can already see this candidate. Withdraw anyway?</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button ref={confirmButton} type="button" className="button-danger" onClick={onConfirm}>
+        <button
+          ref={confirmButton}
+          type="button"
+          className="button-danger"
+          aria-disabled={busy}
+          onClick={onConfirm}
+        >
           Yes, withdraw
         </button>
         <button type="button" className="button-quiet" onClick={onCancel}>
