@@ -2,17 +2,17 @@
 
 A small app for a staffing agency. A recruiter opens a candidate's profile and adds them to a job opening with one click. Every opening says up front whether the candidate can be added and, if not, why and what to do about it.
 
-Next.js, TypeScript and PostgreSQL, in one project.
+Built with Next.js, TypeScript and PostgreSQL.
 
 ## Run it
 
-You only need [Docker](https://docs.docker.com/get-started/get-docker/), running.
+You only need [Docker](https://docs.docker.com/get-started/get-docker/), running. From the project's folder:
 
 ```
 docker compose up --build
 ```
 
-Open http://localhost:3000. The sample data is loaded the first time, and your changes are still there after a restart.
+Open http://localhost:3000. The sample data is loaded the first time, and your changes are still there after a restart. If port 3000 or 5433 is taken, create a `.env` file with `APP_PORT=8080` or `DB_PORT=5434`.
 
 With the app running, use another terminal for the rest:
 
@@ -24,7 +24,7 @@ With the app running, use another terminal for the rest:
 
 - The tests use their own database, so they don't touch the app's data.
 - Case 8 resets the sample data, sends both requests at the same time, and prints the two answers and what was saved. To run it against another address, add it at the end: `npm run case8 https://example.com`. That resets the data there too.
-- The **Reset sample data** button in the app does the same as the command.
+- The **Reset sample data** button in the app does the same as the command. Anyone using the app can press it, which is fine for invented data and lets you start each case from scratch.
 
 ### Browser tests
 
@@ -35,6 +35,8 @@ npm install
 npx playwright install chromium
 npm run test:e2e
 ```
+
+To use your installed Chrome instead of downloading a browser, skip the second line and set `PW_CHANNEL=chrome`.
 
 ### Working on the code
 
@@ -62,7 +64,9 @@ Stop the `app` container first, or use another port with `npm run dev -- -p 3100
 
 ## Main decisions
 
-**The same rules explain and enforce.** The profile runs `checkAdd` for every opening and `checkPresent` for every draft to show the reasons. The server runs the same functions again before saving. The screen can't promise something the server would refuse for a different reason.
+**Next.js and PostgreSQL.** The screen and the API are one project with one language, so the types and the rules are written once. PostgreSQL has the two things this problem needs: row locks and constraints that can compare clients.
+
+**The same rules explain and enforce.** The profile runs `checkAdd` for every opening and `checkPresent` for every draft to show the reasons. The server runs the same functions again before saving. If a colleague acts first, the server refuses and the screen shows the new reason.
 
 **One change at a time per candidate.** Every rule is about a single candidate, so adding, presenting or withdrawing first locks that candidate's row (`SELECT … FOR UPDATE`) and only then reads their applications. In case 8 the second request waits, sees that Peter is already presented, and gets the reason. Recruiters working on different candidates never wait for each other.
 
@@ -79,8 +83,8 @@ Stop the `app` container first, or use another port with `npm run dev -- -p 3100
 - An application can be withdrawn even if its opening has closed.
 - Adding a candidate again creates a new application. The withdrawn one stays in the history.
 - Withdrawing a presented candidate asks for confirmation, because the client can already see them. Drafts are withdrawn right away.
-- Any recruiter can act on any application. The menu only records who added it.
-- Summaries can have up to 2,000 characters.
+- Any recruiter can act on any application. The menu records who added it and who changed it last; the screen shows who added it.
+- Summaries can have up to 2,000 characters. If two recruiters edit one at the same time, the last to save wins.
 
 ### With more time
 
@@ -91,11 +95,11 @@ Stop the `app` container first, or use another port with `npm run dev -- -p 3100
 
 ## How I used AI
 
-I used Claude Code for most of the work: reading the brief, writing the design, the code, the tests and this README. I chose the technologies and the hosting, and set the process: no code until a design had been reviewed and corrected. The reviews were also done by AI, with separate reviewers for the database, Next.js, usability, testing and the brief itself.
+I used Claude Code for most of the work: reading the brief, writing the design, the code, the tests and this README. I set the process: no code until a design had been reviewed and corrected. I accepted its proposal of Next.js and PostgreSQL, but not the hosting services it suggested, and chose to run the app on my own server. The reviews were also done by AI, with separate reviewers for the database, Next.js, usability, testing and the brief itself.
 
 Those reviews caught real mistakes. The first plan had a test for one recruiter adding a candidate while another presents them, but it could never fail: it only checked that two clients didn't both have presentations, and adding creates a draft. Without the lock, the bug would have gone unnoticed. The test now holds a presentation halfway, checks that the other request waits, and expects it to be refused. To be sure, the rules and the lock were removed one at a time to see the tests fail.
 
-Running things found others. The database was given 30 seconds to start, and the first start on my computer took longer, so the documented command would have failed on a slow machine.
+Running things found others. The database was given 30 seconds to start, and the first start on my computer took longer, so the documented command would have failed on a slow machine. A second round of reviews found that the search box dropped the space in "lucia ferro" while typing, and that an old error stayed on screen after fixing its cause. The first commits are large because the first version came together quickly. Those fixes came afterwards, in their own commits.
 
 ## Another way
 
