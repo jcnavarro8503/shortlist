@@ -69,7 +69,7 @@ describe('cases from the brief', () => {
   test('5. Ivan already has a draft for Sales Representative', async () => {
     const { blocked } = await openingFor(IVAN, SALES_REP)
 
-    expect(blocked?.message).toBe('Ivan Marsh already has a draft here.')
+    expect(blocked?.message).toBe('Ivan Marsh already has a draft here. Go to it to present or withdraw it.')
     expect(blocked?.related).toEqual([
       { id: await applicationId(IVAN, SALES_REP), title: 'Sales Representative' },
     ])

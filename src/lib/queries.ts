@@ -26,7 +26,8 @@ export async function listCandidates(search = '') {
        FROM candidates k
       WHERE strpos(lower(k.name || ' ' || k.role), lower($1)) > 0
       ORDER BY k.name`,
-    [search.trim()],
+    // PostgreSQL text can't hold null characters.
+    [search.replaceAll('\0', '').trim()],
   )
   return rows
 }

@@ -21,8 +21,8 @@ function messageFor(action: Action, block: Block, name: string) {
         : "This opening has closed, so this draft can't be presented. You can withdraw it."
     case 'ALREADY_ACTIVE':
       return block.application.status === 'draft'
-        ? `${name} already has a draft here.`
-        : `${name} is already presented here.`
+        ? `${name} already has a draft here. Go to it to present or withdraw it.`
+        : `${name} is already presented here. To start again, first withdraw that application.`
     case 'RESERVED': {
       const goal = action === 'add' ? 'add this candidate to another client' : 'present this draft'
       const titles = block.applications.map((a) => a.opening.title).join(', ')
