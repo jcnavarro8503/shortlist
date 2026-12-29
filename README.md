@@ -6,9 +6,11 @@ Built with Next.js, TypeScript and PostgreSQL.
 
 ## Run it
 
-You only need [Docker](https://docs.docker.com/get-started/get-docker/), running. From the project's folder:
+You only need [Docker](https://docs.docker.com/get-started/get-docker/), running.
 
 ```
+git clone https://github.com/jcnavarro8503/shortlist.git
+cd shortlist
 docker compose up --build
 ```
 
