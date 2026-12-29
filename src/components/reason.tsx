@@ -1,5 +1,5 @@
 import type { Reason as ReasonData } from '../lib/messages.ts'
-import { RejectionMessage } from './candidate-profile.tsx'
+import { RejectionMessage } from './rejection.tsx'
 
 type Props = {
   reason: ReasonData | null

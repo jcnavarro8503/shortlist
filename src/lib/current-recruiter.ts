@@ -1,7 +1,6 @@
 import { cookies } from 'next/headers'
+import { RECRUITER_COOKIE } from './constants.ts'
 import { listRecruiters } from './queries.ts'
-
-export const RECRUITER_COOKIE = 'recruiter'
 
 // There's always someone selected, so choosing a recruiter never costs a click.
 export async function getCurrentRecruiter() {

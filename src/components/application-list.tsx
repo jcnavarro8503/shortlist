@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../lib/queries.ts'
 import type { Status } from '../lib/rules.ts'
-import { applicationElement, presentButton, type Rejection } from './candidate-profile.tsx'
+import { applicationElement, presentButton } from './element-ids.ts'
 import { Reason } from './reason.tsx'
+import type { Rejection } from './rejection.tsx'
 
 type Application = Profile['applications'][number]
 
@@ -18,10 +19,11 @@ type Actions = {
 type Props = Actions & {
   applications: Application[]
   pendingRow: string | null
+  busy: boolean
   rejection: Rejection | null
 }
 
-export function ApplicationList({ applications, pendingRow, rejection, ...actions }: Props) {
+export function ApplicationList({ applications, pendingRow, busy, rejection, ...actions }: Props) {
   const active = applications.filter((a) => a.status !== 'withdrawn')
   const withdrawn = applications.filter((a) => a.status === 'withdrawn')
 
@@ -38,6 +40,7 @@ export function ApplicationList({ applications, pendingRow, rejection, ...action
             key={application.id}
             application={application}
             pending={pendingRow === application.id}
+            busy={busy}
             rejection={rejection?.rowId === application.id ? rejection.message : undefined}
             {...actions}
           />
@@ -69,10 +72,11 @@ export function ApplicationList({ applications, pendingRow, rejection, ...action
 type RowProps = Actions & {
   application: Application
   pending: boolean
+  busy: boolean
   rejection: string | undefined
 }
 
-function ActiveApplication({ application, pending, rejection, ...actions }: RowProps) {
+function ActiveApplication({ application, pending, busy, rejection, ...actions }: RowProps) {
   const { id, status, opening, addedBy, blocked } = application
   const [clicked, setClicked] = useState<'present' | 'withdraw'>()
   const [confirming, setConfirming] = useState(false)
@@ -121,6 +125,7 @@ function ActiveApplication({ application, pending, rejection, ...actions }: RowP
               type="button"
               className="button-primary"
               aria-label={`Present to ${opening.clientName} for ${opening.title}`}
+              aria-disabled={busy}
               onClick={() => {
                 setClicked('present')
                 actions.onPresent(id, opening.title)
@@ -144,6 +149,7 @@ function ActiveApplication({ application, pending, rejection, ...actions }: RowP
             type="button"
             className="button-quiet"
             aria-label={`Withdraw from ${opening.title}`}
+            aria-disabled={busy}
             onClick={() => (status === 'presented' ? setConfirming(true) : withdraw())}
           >
             {pending && clicked === 'withdraw' ? 'Withdrawing…' : 'Withdraw'}

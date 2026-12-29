@@ -1,13 +1,14 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { RECRUITER_COOKIE } from '../lib/constants.ts'
 import type { Recruiter } from '../lib/queries.ts'
 
 export function RecruiterMenu({ recruiters, current }: { recruiters: Recruiter[]; current: string }) {
   const router = useRouter()
 
   function choose(id: string) {
-    document.cookie = `recruiter=${id}; path=/; max-age=31536000; samesite=lax`
+    document.cookie = `${RECRUITER_COOKIE}=${id}; path=/; max-age=31536000; samesite=lax`
     router.refresh()
   }
 

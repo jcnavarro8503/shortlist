@@ -6,16 +6,16 @@ import { callApi, type Result } from '../lib/api-client.ts'
 import type { Profile } from '../lib/queries.ts'
 import { ApplicationList } from './application-list.tsx'
 import { Avatar } from './avatar.tsx'
+import {
+  APPLICATIONS_TITLE,
+  applicationElement,
+  presentButton,
+  REJECTION,
+  SUMMARY_FIELD,
+} from './element-ids.ts'
 import { OpeningList } from './opening-list.tsx'
+import { type Rejection, RejectionMessage } from './rejection.tsx'
 import { SummarySection } from './summary-section.tsx'
-
-export type Rejection = { rowId: string; message: string }
-
-// Ids of the elements that can receive the focus after an action.
-export const applicationElement = (id: string) => `application-${id}`
-export const presentButton = (id: string) => `present-${id}`
-export const REJECTION = 'rejection'
-const APPLICATIONS_TITLE = 'applications-title'
 
 export function CandidateProfile({ profile, recruiterId }: { profile: Profile; recruiterId: string }) {
   const { candidate, applications, openings } = profile
@@ -27,6 +27,7 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
   const [editingSummary, setEditingSummary] = useState(false)
   const draftToPresent = useRef<string | null>(null)
   const nextFocus = useRef<string | null>(null)
+  const busy = pendingRow !== null || refreshing
 
   // Buttons disappear once they've done their job. When the fresh profile arrives,
   // the focus moves to whatever the recruiter needs next.
@@ -37,8 +38,15 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
     element?.focus()
   }, [refreshing, profile, rejection])
 
+  // The page refreshes when the window gets the focus, so an old answer may no longer be true.
+  useEffect(() => {
+    const clearRejection = () => setRejection(null)
+    window.addEventListener('focus', clearRejection)
+    return () => window.removeEventListener('focus', clearRejection)
+  }, [])
+
   async function run(rowId: string, request: () => Promise<Result>, onSuccess: (id?: string) => void) {
-    if (pendingRow || refreshing) return
+    if (busy) return
     setPendingRow(rowId)
     setRejection(null)
     setAnnouncement('')
@@ -91,6 +99,8 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
   function addSummaryFor(applicationId: string) {
     draftToPresent.current = applicationId
     setEditingSummary(true)
+    // In case the editor was already open.
+    document.getElementById(SUMMARY_FIELD)?.focus()
   }
 
   function summaryClosed(saved: boolean) {
@@ -98,7 +108,10 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
     const draft = draftToPresent.current
     draftToPresent.current = null
     if (draft) nextFocus.current = saved ? presentButton(draft) : applicationElement(draft)
-    if (saved) setAnnouncement('Summary saved.')
+    if (saved) {
+      setRejection(null)
+      setAnnouncement('Summary saved.')
+    }
     startRefresh(() => router.refresh())
   }
 
@@ -140,6 +153,7 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
           <ApplicationList
             applications={applications}
             pendingRow={pendingRow}
+            busy={busy}
             rejection={rejection}
             onPresent={present}
             onWithdraw={withdraw}
@@ -151,6 +165,7 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
         <OpeningList
           openings={openings}
           pendingRow={pendingRow}
+          busy={busy}
           rejection={rejection}
           onAdd={add}
           onGoToApplication={goToApplication}
@@ -161,18 +176,5 @@ export function CandidateProfile({ profile, recruiterId }: { profile: Profile; r
         {announcement}
       </p>
     </>
-  )
-}
-
-export function RejectionMessage({ message }: { message: string }) {
-  return (
-    <p
-      id={REJECTION}
-      role="alert"
-      tabIndex={-1}
-      className="mt-2 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger"
-    >
-      {message}
-    </p>
   )
 }

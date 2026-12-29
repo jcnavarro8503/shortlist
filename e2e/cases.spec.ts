@@ -138,6 +138,39 @@ test('the list can be searched, and Back shows fresh data', async ({ page }) => 
   await expect(page.getByText('Reserved for Example Dental')).toHaveCount(0)
 })
 
+test('the search keeps up with typing, and clearing it returns to the field', async ({ page }) => {
+  await page.goto('/')
+  const search = page.getByRole('searchbox')
+  await search.pressSequentially('lucia ')
+  await expect(page).toHaveURL('/?q=lucia')
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+  await search.pressSequentially('ferro')
+  await expect(search).toHaveValue('lucia ferro')
+  await expect(page).toHaveURL('/?q=lucia%20ferro')
+
+  await search.fill('nobody')
+  await expect(page.getByRole('status')).toHaveText('No candidates match “nobody”.')
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(search).toBeFocused()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(6)
+})
+
+test('a rejection goes away once the problem is fixed', async ({ page, request }) => {
+  await openProfile(page, 'Ivan Marsh')
+  await request.patch('/api/candidates/k4', { data: { summary: '' } })
+
+  const draft = rowOf(applications(page), 'Sales Representative')
+  await draft.getByRole('button', { name: /^Present/ }).click()
+  await expect(draft.getByRole('alert')).toBeFocused()
+
+  await draft.getByRole('button', { name: 'Add summary' }).click()
+  await page.getByRole('textbox', { name: 'Summary' }).fill('Back in business.')
+  await page.getByRole('button', { name: 'Save' }).click()
+
+  await expect(draft.getByRole('button', { name: /^Present/ })).toBeFocused()
+  await expect(draft.getByRole('alert')).toHaveCount(0)
+})
+
 test('an action on an application that no longer exists says so', async ({ page, request }) => {
   await openProfile(page, 'Ivan Marsh')
   await request.post('/api/reset')

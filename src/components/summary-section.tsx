@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { callApi } from '../lib/api-client.ts'
+import { MAX_SUMMARY } from '../lib/constants.ts'
 import type { Candidate } from '../lib/rules.ts'
+import { SUMMARY_FIELD } from './element-ids.ts'
 
 type Props = {
   candidate: Candidate
@@ -43,7 +45,7 @@ export function SummarySection({ candidate, editing, onEdit, onClose }: Props) {
       {editing ? (
         <SummaryEditor candidate={candidate} onClose={close} />
       ) : (
-        <p className={`mt-1 whitespace-pre-line ${candidate.summary ? '' : 'text-muted'}`}>
+        <p className={`mt-1 whitespace-pre-line wrap-anywhere ${candidate.summary ? '' : 'text-muted'}`}>
           {candidate.summary || 'No summary yet. It’s needed before presenting to a client.'}
         </p>
       )}
@@ -61,6 +63,7 @@ function SummaryEditor({ candidate, onClose }: EditorProps) {
 
   useEffect(() => {
     field.current?.focus()
+    field.current?.setSelectionRange(MAX_SUMMARY, MAX_SUMMARY)
     field.current?.scrollIntoView({ block: 'center' })
   }, [])
 
@@ -81,13 +84,13 @@ function SummaryEditor({ candidate, onClose }: EditorProps) {
         event.preventDefault()
         save()
       }}
-      onKeyDown={(event) => event.key === 'Escape' && onClose(false)}
     >
       <textarea
         ref={field}
+        id={SUMMARY_FIELD}
         className="field"
         rows={3}
-        maxLength={2000}
+        maxLength={MAX_SUMMARY}
         aria-labelledby="summary-title"
         placeholder="What should the client know about this person?"
         value={text}
@@ -99,10 +102,15 @@ function SummaryEditor({ candidate, onClose }: EditorProps) {
         </p>
       )}
       <div className="mt-2 flex gap-2">
-        <button type="submit" className="button-primary">
+        <button type="submit" className="button-primary" aria-disabled={saving}>
           {saving ? 'Saving…' : 'Save'}
         </button>
-        <button type="button" className="button-quiet" onClick={() => onClose(false)}>
+        <button
+          type="button"
+          className="button-quiet"
+          aria-disabled={saving}
+          onClick={() => !saving && onClose(false)}
+        >
           Cancel
         </button>
       </div>

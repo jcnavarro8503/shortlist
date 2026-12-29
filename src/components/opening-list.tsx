@@ -2,20 +2,21 @@
 
 import { useState } from 'react'
 import type { Profile } from '../lib/queries.ts'
-import type { Rejection } from './candidate-profile.tsx'
 import { Reason } from './reason.tsx'
+import type { Rejection } from './rejection.tsx'
 
 type Opening = Profile['openings'][number]
 
 type Props = {
   openings: Opening[]
   pendingRow: string | null
+  busy: boolean
   rejection: Rejection | null
   onAdd: (openingId: string, title: string) => void
   onGoToApplication: (id: string) => void
 }
 
-export function OpeningList({ openings, pendingRow, rejection, onAdd, onGoToApplication }: Props) {
+export function OpeningList({ openings, pendingRow, busy, rejection, onAdd, onGoToApplication }: Props) {
   const [filter, setFilter] = useState('')
   const matches = openings.filter((o) =>
     `${o.title} ${o.clientName}`.toLowerCase().includes(filter.trim().toLowerCase()),
@@ -35,6 +36,7 @@ export function OpeningList({ openings, pendingRow, rejection, onAdd, onGoToAppl
             type="button"
             className="button-primary"
             aria-label={`Add to ${opening.title}`}
+            aria-disabled={busy}
             onClick={() => onAdd(opening.id, opening.title)}
           >
             {pendingRow === opening.id ? 'Adding…' : 'Add'}

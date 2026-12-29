@@ -1,9 +1,8 @@
 import { updateSummary } from '../../../../lib/applications.ts'
+import { MAX_SUMMARY } from '../../../../lib/constants.ts'
 import { BadRequestError, NotFoundError } from '../../../../lib/errors.ts'
 import { readFields, respond } from '../../../../lib/http.ts'
 import { getProfile } from '../../../../lib/queries.ts'
-
-const MAX_SUMMARY = 2000
 
 type Context = { params: Promise<{ id: string }> }
 
